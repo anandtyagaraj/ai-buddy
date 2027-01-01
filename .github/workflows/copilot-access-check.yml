@@ -1,0 +1,36 @@
+name: Copilot access check
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  native-inference:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: "24"
+      - name: Install pinned Copilot CLI
+        run: npm install --global @github/copilot@1.0.129
+      - name: Verify tool-free native inference
+        env:
+          GH_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$GH_TOKEN" || { echo "::error::COPILOT_GITHUB_TOKEN is missing"; exit 1; }
+          mkdir -p "$RUNNER_TEMP/copilot-access-check"
+          cd "$RUNNER_TEMP/copilot-access-check"
+          copilot --no-auto-update --no-custom-instructions \
+            --disable-builtin-mcps --deny-tool '*' \
+            --model claude-sonnet-5.5 --silent \
+            -p 'Reply with exactly COPILOT_ACCESS_OK. Do not use any tools.' \
+            > response.txt
+          grep -Fxq 'COPILOT_ACCESS_OK' response.txt || {
+            echo "::error::Native inference did not return the expected response"
+            exit 1
+          }
+          echo "Native Copilot inference succeeded with all tools denied."
