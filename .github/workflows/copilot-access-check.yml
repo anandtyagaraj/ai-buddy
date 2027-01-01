@@ -27,7 +27,7 @@ jobs:
           copilot --no-auto-update --no-custom-instructions \
             --disable-builtin-mcps --available-tools \
             --deny-tool shell read write memory url --no-ask-user \
-            --model claude-sonnet-5.5 --silent \
+            --model auto --silent \
             -p 'Reply with exactly COPILOT_ACCESS_OK. Do not use any tools.' \
             > response.txt
           grep -Fxq 'COPILOT_ACCESS_OK' response.txt || {
