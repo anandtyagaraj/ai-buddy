@@ -63,4 +63,10 @@ The standard-library content validator checks local file targets, root/category 
 
 Review failed runs in Actions or use `gh aw logs daily-ai-trends` and `gh aw audit RUN_URL`. Never paste tokens or unredacted private logs into issues. Rotate expired credentials, check account quotas and verify source access before retrying. If a PR publication outcome is uncertain, inspect open PRs first to avoid duplicates.
 
+### Model discovery succeeds but inference fails
+
+The 2027-01-01 activation checks accepted the configured secret and model discovery completed, but live inference failed with `502 model_fallback_exhausted` on both tested pins. The latest run's `sandbox/firewall/awf-reflect.json` marked 40 advertised models `model_picker_disabled` and the remaining two `no_agent_endpoint`. No research PR was produced.
+
+This is not evidence that the secret is missing, nor does discovering a model prove that the account can use it. Check the token owner's [Copilot plan and license](https://docs.github.com/en/copilot/how-tos/manage-your-account/viewing-and-changing-your-copilot-plan), model access, quotas and applicable organization policies. Make sure the token belongs to the licensed account. If access is confirmed but failures persist, share the run URL and redacted error/request identifiers with GitHub Support; do not share the token. Rerun the workflow after resolving access. A successful inference and reviewed PR/noop are still required before considering activation complete.
+
 Disable **Daily AI trends** in Actions to pause research. GitHub can disable scheduled workflows in public repositories after 60 days without repository activity; monitor inactivity and re-enable as needed.
