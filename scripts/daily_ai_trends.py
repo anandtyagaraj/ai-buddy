@@ -254,6 +254,10 @@ def validate_proposal(proposal: dict, context: dict, root: Path) -> list[dict]:
         path, title, content = note["path"], note["title"], note["content"]
         if not all(isinstance(value, str) for value in (path, title, content)):
             raise ValueError("Topic note fields must be strings")
+        content = re.sub(
+            r"(?m)^\*\*Last verified:\*\* (\d{4}-\d{2}-\d{2})$",
+            r"Last verified: \1", content.replace("\r\n", "\n"),
+        )
         if not note_path(path) or path not in used_notes or any(update["path"] == path for update in updates):
             raise ValueError("Topic changes must be unique and referenced by briefing items")
         if not title or len(title) > 120 or re.search(r"[\r\n\[\]()]", title):
@@ -268,7 +272,7 @@ def validate_proposal(proposal: dict, context: dict, root: Path) -> list[dict]:
         target = root / path
         if not target.resolve().is_relative_to(root.resolve()) or target.is_symlink():
             raise ValueError("Topic destination escapes the repository")
-        updates.append(note)
+        updates.append({**note, "content": content})
     if any(not (root / path).is_file() and path not in {note["path"] for note in updates} for path in used_notes):
         raise ValueError("Every briefing item needs an existing or proposed topic")
     return updates

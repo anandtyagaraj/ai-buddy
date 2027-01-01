@@ -83,6 +83,19 @@ class DailyTrendsTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 validate_proposal(proposal, self.context, self.root)
 
+    def test_bold_verification_label_is_normalized_but_wrong_date_fails(self):
+        proposal = deepcopy(self.proposal)
+        proposal["notes"][0]["content"] = proposal["notes"][0]["content"].replace(
+            "Last verified: 2027-01-01", "**Last verified:** 2027-01-01",
+        )
+        notes = validate_proposal(proposal, self.context, self.root)
+        self.assertIn("\nLast verified: 2027-01-01\n", notes[0]["content"])
+        proposal["notes"][0]["content"] = proposal["notes"][0]["content"].replace(
+            "2027-01-01", "2026-12-31",
+        )
+        with self.assertRaisesRegex(ValueError, "verification date"):
+            validate_proposal(proposal, self.context, self.root)
+
     @patch("scripts.daily_ai_trends.research_pr_open", return_value=False)
     @patch.dict("os.environ", {"GITHUB_REPOSITORY": "owner/repo"})
     def test_valid_update_renders_briefing_and_both_indexes(self, _):
