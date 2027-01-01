@@ -25,7 +25,8 @@ jobs:
           mkdir -p "$RUNNER_TEMP/copilot-access-check"
           cd "$RUNNER_TEMP/copilot-access-check"
           copilot --no-auto-update --no-custom-instructions \
-            --disable-builtin-mcps --deny-tool '*' \
+            --disable-builtin-mcps --available-tools \
+            --deny-tool shell read write memory url --no-ask-user \
             --model claude-sonnet-5.5 --silent \
             -p 'Reply with exactly COPILOT_ACCESS_OK. Do not use any tools.' \
             > response.txt
