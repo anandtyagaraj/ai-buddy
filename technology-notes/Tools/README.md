@@ -42,6 +42,7 @@ A team can try a code analysis tool on one repository, compare findings with exi
 - [FluxMarkdown](fluxmarkdown.md)
 - [FreeToken](freetoken.md)
 - [Git AI](git-ai.md)
+- [GitHub Secret Detection](github-secret-detection.md)
 - [GLM](glm.md)
 - [Habit Hooks](habit-hooks.md)
 - [Herdr](herdr.md)

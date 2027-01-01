@@ -10,4 +10,4 @@ Copilot proposes at most five items per briefing through a PR. Only merged brief
 
 ## Briefings
 
-No reviewed briefings yet. The first successful research PR will add a dated entry here after maintainer review and merge.
+- [2027-01-01](2027/01/2027-01-01.md)
