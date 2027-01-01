@@ -6,13 +6,15 @@
 
 It runs daily at **06:17 UTC** (11:47 IST), with a manual dispatch option, a 30-minute timeout and a 60-turn agent limit. Scheduled Actions can be delayed; this is not a guaranteed delivery time. The researcher looks back seven days and compares existing briefings. It skips a run while another `[AI trends]` PR is open, keeping a human review backlog from accumulating.
 
+The Copilot engine explicitly selects `gpt-5.6-luna`, which the configured token's model discovery advertised on 2027-01-01. Automatic cost-based routing failed with `no_route` despite successful model discovery, so this workflow does not depend on that routing catalog. If the pinned model becomes unavailable, check the failed run's model-discovery diagnostics and choose a model actually advertised for the token; do not guess a replacement.
+
 The agent has read-only GitHub permissions, curated outbound access and workspace editing tools. A separate safe-output job can create at most one PR, limited to 15 changed files and a 100 KB patch. Protected files are blocked. No merge output is enabled. The editorial instructions restrict updates to the root index, technology notes and briefings.
 
 These guardrails do not prove factual correctness or eliminate prompt injection. Review every patch and its sources before merging. Configure a branch ruleset requiring a PR and human approval; do not enable auto-merge for the researcher.
 
 ## Publish and activate
 
-This checkout was supplied without Git metadata or a remote. The workflow cannot run here until you publish the files. No remote repository, credentials or account policies are created or changed by this setup.
+The repository is published at [anandtyagaraj/ai-buddy](https://github.com/anandtyagaraj/ai-buddy). Use these steps when activating it or setting up your own fork. Secrets and Actions permissions are repository settings; publishing the workflow files alone does not configure them.
 
 1. Create your intended GitHub repository and publish these files, including the workflow Markdown and compiled lock. Confirm you own or have permission to publish all content. The MIT license covers original contributions, not linked third-party material.
 2. Enable GitHub Actions. Under **Settings > Actions > General > Workflow permissions**, enable **Allow GitHub Actions to create and approve pull requests** if your organization permits it. The workflow never requests PR approval; this setting is required for PR creation with the built-in token. Keep the default token read-only; generated safe-output jobs declare their own write permissions.
