@@ -1,0 +1,111 @@
+name: Daily AI trends
+
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: daily-ai-trends
+  cancel-in-progress: false
+
+jobs:
+  research:
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      research: ${{ steps.prepare.outputs.research }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+      - name: Collect primary-source evidence
+        id: prepare
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python -m scripts.daily_ai_trends prepare "$RUNNER_TEMP/ai-trends"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        if: steps.prepare.outputs.research == 'true'
+        with:
+          node-version: "24"
+      - name: Install pinned native Copilot CLI
+        if: steps.prepare.outputs.research == 'true'
+        run: npm install --global @github/copilot@1.0.129
+      - name: Generate a tool-free research proposal
+        if: steps.prepare.outputs.research == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$GH_TOKEN" || { echo "::error::COPILOT_GITHUB_TOKEN is missing"; exit 1; }
+          cd "$RUNNER_TEMP/ai-trends"
+          copilot --no-auto-update --no-custom-instructions \
+            --disable-builtin-mcps --available-tools \
+            --deny-tool shell read write memory url --no-ask-user \
+            --model auto --silent -p "$(cat prompt.txt)" > proposal.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: steps.prepare.outputs.research == 'true'
+        with:
+          name: ai-trends-proposal
+          path: |
+            ${{ runner.temp }}/ai-trends/context.json
+            ${{ runner.temp }}/ai-trends/proposal.json
+          retention-days: 7
+          if-no-files-found: error
+
+  publish:
+    needs: research
+    if: needs.research.outputs.research == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: ai-trends-proposal
+          path: ${{ runner.temp }}/ai-trends
+      - name: Validate proposal and render Markdown
+        id: apply
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python -m scripts.daily_ai_trends apply "$RUNNER_TEMP/ai-trends"
+      - name: Create review-only pull request
+        if: steps.apply.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          git diff --check
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          branch="ai-trends/$(date -u +%Y-%m-%d)-$GITHUB_RUN_ID"
+          git switch -c "$branch"
+          git add -- README.md technology-notes briefings
+          git commit -m "Add daily AI research briefing"
+          gh auth setup-git
+          git push origin "$branch"
+          gh pr create --base "$DEFAULT_BRANCH" --head "$branch" \
+            --title "$(cat "$RUNNER_TEMP/ai-trends/pr-title.txt")" \
+            --body-file "$RUNNER_TEMP/ai-trends/pr-body.md"

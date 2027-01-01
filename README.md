@@ -184,9 +184,9 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for the writing and update guidelines.
 
 ## Daily Copilot updates
 
-The [daily research workflow](.github/workflows/daily-ai-trends.md) runs at **06:17 UTC** (11:47 IST) and can also be triggered manually. It checks a curated set of primary sources, proposes at most one small PR per run and never merges it.
+The [daily research workflow](.github/workflows/daily-ai-trends.yml) runs at **06:17 UTC** (11:47 IST) and can also be triggered manually. It collects a curated set of primary sources, uses tool-free GitHub Copilot to propose original notes, and has a separate validator open at most one small PR per run. It never approves or merges PRs.
 
-See [automation setup](docs/automation.md) for GitHub credentials, permissions, first-run verification, source coverage and maintenance. GitHub Agentic Workflows is in public preview. The workflow is inactive until these files are published to a GitHub repository and its credentials are configured.
+See [automation setup](docs/automation.md) for GitHub credentials, permissions, first-run verification, source coverage and maintenance. This repository uses the native Copilot CLI because its automatic model selection passed a live access check while the GitHub Agentic Workflows API-proxy path failed. Forks need their own secret and Actions permissions.
 
 ## License
 

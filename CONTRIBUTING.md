@@ -41,6 +41,6 @@ The initial catalog's Thoughtworks links are discovery references, not an endors
 - [ ] Topic and briefing indexes updated where needed.
 - [ ] No workflow, license or unrelated changes in an automated research PR.
 - [ ] Run `python scripts/check_content.py` and `python -m unittest discover -s tests`.
-- [ ] If editing the agentic workflow, regenerate its lock file as described in [automation setup](docs/automation.md).
+- [ ] If editing the daily workflow, validate its YAML and the proposal-processing tests as described in [automation setup](docs/automation.md).
 
 Human review is required for automated contributions. Review source quality and factual accuracy as well as the formatting checks; passing CI does not establish that a claim is true.

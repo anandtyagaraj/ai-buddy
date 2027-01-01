@@ -11,7 +11,7 @@ GitHub Agentic Workflows expresses an AI-assisted repository task as Markdown in
 
 The `gh aw` GitHub CLI extension compiles a workflow source into a committed `.lock.yml` file. Configuration selects the engine, triggers, tools, network destinations and permitted outputs. The agent can read and edit its workspace, while separate permission-controlled jobs execute declared GitHub writes through safe outputs.
 
-This repository uses that pattern for its [daily research workflow](../../.github/workflows/daily-ai-trends.md). It does not grant the research agent direct repository write permission or configure a merge output.
+This repository initially tested that pattern, but its API-proxy inference failed for the configured account. The [daily research workflow](../../.github/workflows/daily-ai-trends.yml) now uses the native Copilot CLI with no tools and a separate Markdown-validation/PR-publication job. See [automation setup](../../docs/automation.md) for the observed compatibility limitation; this does not establish that Agentic Workflows fails for every account.
 
 ## Why it matters
 
