@@ -9,7 +9,7 @@ permissions:
   pull-requests: read
 engine:
   id: copilot
-  model: gpt-5.6-luna
+  model: claude-sonnet-5.5
 strict: true
 timeout-minutes: 30
 max-turns: 60
