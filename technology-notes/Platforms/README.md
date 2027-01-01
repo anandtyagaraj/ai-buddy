@@ -30,6 +30,7 @@ A team running multiple model services could evaluate a platform with one low-ri
 - [Agent Client Protocol (ACP)](agent-client-protocol-acp.md)
 - [Agent Plugins](agent-plugins.md)
 - [agentgateway](agentgateway.md)
+- [Agentic Resource Discovery](agentic-resource-discovery.md)
 - [AWS DevOps Agent](aws-devops-agent.md)
 - [Claude Managed Agents](claude-managed-agents.md)
 - [Decision models](decision-models.md)
